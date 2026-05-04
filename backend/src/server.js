@@ -30,9 +30,11 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Dat
 
 // Serve React frontend in production
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../../../frontend/dist')));
+  const frontendPath = path.join(__dirname, '../../frontend/dist');
+  app.use(express.static(frontendPath));
   app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
+    if(req.path.startsWith('/api')) return res.status(404).json({message: 'Not found'});
+    res.sendFile(path.join(frontendPath, 'index.html'));
   });
 }
 
